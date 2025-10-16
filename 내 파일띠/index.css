@@ -1,0 +1,189 @@
+/* Base Styling */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 62.5%;
+    font-family: "Press Start 2P", system-ui;
+    font-weight: 400;
+    font-style: normal;
+}
+
+body {
+    position: relative;
+    margin: 0;
+    /* 농구 코트 느낌의 어두운 청회색 */
+    background-color: #3e506b; 
+    overflow: hidden; /* Prevent horizontal scroll due to character movement */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding-top: 5rem;
+}
+
+/* Header and Title */
+.header {
+    margin-bottom: 5rem;
+}
+
+.logo {
+    /* 농구팀 로고 느낌의 색상 */
+    color: #ffaa00; 
+    font-size: clamp(3rem, 8vw, 6rem);
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 5px 0 #cc8800, 0 10px 0 #996600;
+}
+
+.subheading {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: clamp(1rem, 3vw, 1.8rem);
+    color: #fff;
+    text-shadow: 0 2px 0 #000;
+}
+
+/* Game Environment */
+.game-world {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+}
+
+/* Ground Layer (농구 코트 라인 느낌) */
+.ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    background-color: #5d7e9b; /* 코트 바닥 색 */
+    border-top: 4px solid #f0f0f0; /* 코트 경계선 */
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.5) inset;
+}
+
+/* Basketball Player Sprite (Character) */
+.samurai {
+    position: absolute;
+    bottom: 80px; /* Position above the ground */
+    width: 96px;
+    height: 96px;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    transform: scale(4); /* Initial scale */
+    overflow: hidden;
+    transition: left 0.05s linear; 
+    z-index: 10;
+}
+
+/* 1. IDLE: 사용자 지정 이미지 (단일 프레임) */
+.samurai.idle {
+    background-image: url("uploaded:133899.png-26a42870-f390-4936-9c04-889dfe6dc1bb");
+    background-size: contain; 
+    background-position: center; /* 이미지를 중앙에 배치 */
+    animation: none; 
+    /* 임시 디버깅 색상을 제거합니다. */
+}
+
+/* 2. RUN: 닌자 RUN 스프라이트 시트 사용 (10 프레임) -> 드리블하는 동작으로 간주 */
+.samurai.run {
+    background-image: url("https://assets.codepen.io/97137/Ninja_RUN.png");
+    background-size: auto 100%; /* 스프라이트 시트 크기 재설정 */
+    animation: run-custom 0.8s steps(10) infinite; 
+}
+
+/* 3. SHOOT (K key): 닌자 ATTACK 스프라이트 시트 사용 (6 프레임) -> 슛하는 동작으로 간주 */
+.samurai.attack {
+    background-image: url("https://assets.codepen.io/97137/Ninja__ATTACK.png");
+    background-size: auto 100%; /* 스프라이트 시트 크기 재설정 */
+    animation: shoot-custom 0.4s steps(6, end) 1;
+}
+
+/* Keyframe Animations */
+/* RUN/DRIBBLING 애니메이션 (10 프레임) */
+@keyframes run-custom {
+    0% { background-position-x: 0; }
+    100% { background-position-x: -960px; }
+}
+
+/* SHOOT 애니메이션 (6 프레임) */
+@keyframes shoot-custom {
+    0% { background-position-x: 0; }
+    100% { background-position-x: -576px; }
+}
+
+/* Portfolio Content Containers */
+.content-container {
+    margin-top: 5rem;
+    width: 90%;
+    max-width: 800px;
+    display: none; 
+    padding: 2rem;
+    background-color: #fff8e1; /* 밝은 카드 배경 */
+    border: 5px solid #ffaa00; /* 농구 테마 강조 색 */
+    box-shadow: 10px 10px 0 #3e506b;
+    transition: opacity 0.5s ease;
+    z-index: 5;
+}
+
+.content-container.active {
+    display: block;
+}
+
+.content-container h3 {
+    font-size: 2rem;
+    color: #996600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.content-container p, .content-container ul {
+    font-family: monospace; 
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #333;
+}
+
+.content-container ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.content-container ul li a {
+    color: #3e506b;
+    text-decoration: underline;
+    word-break: break-all;
+}
+
+/* World Elements/Markers */
+.world-marker {
+    position: absolute;
+    bottom: 80px;
+    width: 20px;
+    height: 100px;
+    background-color: transparent;
+    border-right: 4px dotted #f0f0f0; 
+    pointer-events: none;
+    display: block; 
+}
+
+.marker-label {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+    color: #fff;
+    background-color: #3e506b;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+#marker-about { left: 30%; }
+#marker-projects { left: 60%; }
+#marker-contact { left: 85%; border-right: none; }

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>다이내믹 포트폴리오</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  
+  <style>
+    /* Global - [global.css] + [style.css] 통합 */
+    :root {
+      /* Color */
+      --color-white: #ffffff;
+      --color-light-white: #eeeeee;
+      --color-dark-white: #bdbdbd;
+      --color-pink: #fe918d; /* 강조: 핑크 */
+      --color-dark-pink: #ff6863;
+      --color-black: #000000;
+      --color-dark-grey: #4d4d4d;
+      --color-grey: #616161;
+      --color-light-grey: #7c7979;
+      --color-blue: #73aace;
+      --color-dark-blue: #55a1d3;
+      --color-yellow: #fff7d1;
+      --color-orange: #feb546; /* 강조: 오렌지 */
+
+      /* Font size */
+      --font-large: 48px;
+      --font-medium: 28px;
+      --font-regular: 18px;
+      --font-small: 16px;
+      --font-micro: 14px;
+
+      /* Font weight */
+      --weight-bold: 700;
+      --weight-semi-bold: 600;
+      --weight-regular: 400;
+
+      /* Size */
+      --size-border-radius: 4px;
+
+      /* Animation */
+      --animation-duration: 300ms;
+    }
+
+    /* Universal tags */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      cursor: default;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      /* body height를 넉넉하게 설정하여 스크롤 확인 */
+      min-height: 2000px;
+    }
+    a { text-decoration: none; color: var(--color-white); }
+    ul { list-style: none; padding-left: 0; }
+    button { background: transparent; cursor: pointer; border: none; outline: none; }
+
+    /* Typography */
+    h1 { font-size: var(--font-large); font-weight: var(--weight-bold); color: var(--color-black); margin: 16px 0; }
+    h2 { font-size: var(--font-medium); font-weight: var(--weight-semi-bold); color: var(--color-black); margin: 8px 0; }
+    h3 { font-size: var(--font-regular); font-weight: var(--weight-regular); color: var(--color-black); margin: 8px 0; }
+    p  { font-size: var(--font-regular); font-weight: var(--weight-regular); color: var(--color-black); margin: 4px 0; }
+
+    /* Layout */
+    section { width: 100%; text-align: center; padding: 80px 0; }
+    .wrapper { max-width: 1200px; margin: auto; padding: 0 20px; }
+    
+    /* Dynamic Theme Styles */
+    section:nth-child(even) { background-color: var(--color-light-white); }
+    h1 { color: var(--color-orange); font-size: 48px; margin-bottom: 10px; }
+    h2 { font-size: 32px; color: var(--color-dark-grey); }
+    h3 { font-size: 24px; font-weight: 300; color: var(--color-grey); }
+
+    /* NAV */
+    .btns {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      height: 72px;                  /* 네비 높이 */
+    }
+
+    /* 네비 안에서만 보이는 반투명 배경 */
+    .btns::before {
+      content: "";
+      position: absolute;
+      inset: 0;                      /* .btns(=72px 높이)만 덮음 */
+      background: rgba(255,255,255,.9); /* 더 불투명하게 */
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(0,0,0,.15); /* 그림자 진하게 */
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 스크롤 시 배경 ON */
+    .btns.show::before { opacity: 1; }
+
+    .btns .container {
+      position: relative;
+      z-index: 1;                    /* 배경 위로 */
+      height: 100%;
+      max-width: 900px;
+      padding: 20px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .btns__menu .btn {
+      font-size: 16px; font-weight: 600; color: var(--color-dark-grey);
+      width: 150px; height: 40px;
+      border-radius: 20px; margin: 4px; /* 더 둥글게 */
+      background-color: var(--color-light-white);
+      transition: all var(--animation-duration) ease;
+    }
+    /* 다이내믹 호버 효과 적용 */
+    .btns__menu .btn:hover { 
+        background-color: var(--color-pink); 
+        color: var(--color-white); 
+        transform: translateY(-2px);
+        box-shadow: 0 5px 10px rgba(254, 145, 141, 0.4); 
+    }
+
+    /* Arrow Up */
+    .arrow-up {
+      position: fixed; bottom: 30px; right: 30px;
+      width: 60px; height: 60px;
+      color: var(--color-white); background-color: var(--color-dark-blue);
+      border-radius: 50%; text-align: center;
+      opacity: 0; transition: opacity .3s, transform .3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .arrow-up span { font-size: 36px; line-height: 60px; }
+    .arrow-up.show { opacity: 1; }
+    .arrow-up:hover { transform: translateY(-5px); background-color: var(--color-blue); }
+
+    /* Works */
+    .work__categories { margin: 40px; }
+    .category__btn {
+      border: 2px solid var(--color-dark-white);
+      border-radius: 20px;
+      font-size: var(--font-regular);
+      padding: 8px 30px; margin: 5px 8px;
+      color: var(--color-dark-grey);
+      transition: all var(--animation-duration) ease;
+    }
+    /* 다이내믹 강조 색상 적용 */
+    .category__btn.selected,
+    .category__btn:hover { 
+        background-color: var(--color-orange); 
+        color: var(--color-white); 
+        border-color: var(--color-orange);
+        transform: scale(1.05);
+    }
+
+    .category__count {
+      display: inline-block;
+      background-color: var(--color-dark-pink);
+      border-radius: 50%; color: var(--color-white);
+      width: 24px; height: 24px; line-height: 24px;
+      position: relative; left: 10px; top: -1px;
+      opacity: 1; transition: all var(--animation-duration) ease;
+    }
+
+    .work__projects {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      opacity: 1; transition: all var(--animation-duration) ease-out;
+    }
+    /* 작품 전환 애니메이션 */
+    .work__projects.anim-out { opacity: 0; transform: scale(0.96) translateY(40px); }
+
+    /* 카드(프로젝트) — 이미지가 빈칸 없이 꽉 차도록 */
+    .project {
+      position: relative;
+      display: flex; justify-content: center; align-items: center;
+      width: 280px; height: 250px;
+      margin: 8px; /* 마진을 늘려 여백 확보 */
+      overflow: hidden;
+      border-radius: 8px; /* 둥근 모서리 */
+      background-color: var(--color-light-white);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+      transition: transform .3s;
+    }
+    .project:hover { transform: scale(1.03); } /* 호버 시 확대 */
+
+    /* 이미지가 카드 전체를 채우도록 */
+    .project__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .project.invisible { display: none; }
+
+    /* 오버레이 설명 */
+    .project__description {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background-color: rgba(0,0,0,0.85); /* 어두운 오버레이 */
+      transform: translateY(100%); /* 아래에서 위로 올라오도록 시작 위치 변경 */
+      opacity: 0; transition: opacity .4s, transform .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      color: var(--color-white);
+    }
+    .project:hover .project__description { transform: translateY(0); opacity: 1; }
+    .project__description h3 { color: var(--color-orange); margin-bottom: 2px; }
+    .project__description span { font-size: var(--font-small); color: var(--color-light-white); }
+    .project__description h3::after {
+      content: ""; display: block; position: relative; left: 50%;
+      width: 50px; height: 2px; transform: translateX(-50%); margin-top: 12px;
+      margin-bottom: 12px;
+      background-color: var(--color-dark-white);
+    }
+    
+    /* Home Section - Dynamic Hero */
+    #home {
+        background: linear-gradient(135deg, var(--color-dark-blue), var(--color-blue));
+        padding-top: 120px;
+        padding-bottom: 120px;
+    }
+    #home h1, #home h2, #home h3, .subtitle-text { color: var(--color-white); }
+    
+    /* 타이틀 크기 키우고 간결하게 */
+    #home h1 { 
+        font-size: 80px; 
+        font-weight: var(--weight-bold);
+        line-height: 1.1; 
+        margin-bottom: 10px; 
+        color: var(--color-white); /* 메인 타이틀은 흰색으로 */
+    }
+    
+    /* 타이핑 효과를 위한 스타일 */
+    #home h2 { 
+        font-size: 40px; 
+        font-weight: 300; 
+        min-height: 50px; /* Prevent layout shift */
+        margin-bottom: 20px;
+        color: var(--color-orange); /* 강조색 사용 */
+    }
+    .typing-text {
+        display: inline-block;
+        color: var(--color-orange); /* 강조색 사용 */
+        overflow: hidden; 
+        border-right: .15em solid var(--color-orange); /* 커서 */
+        white-space: nowrap; 
+        margin: 0 auto;
+        letter-spacing: .05em; 
+        /* 커서 깜빡임 애니메이션 */
+        animation: 
+          blink-caret .75s step-end infinite;
+    }
+
+    @keyframes blink-caret {
+      from, to { border-color: transparent }
+      50% { border-color: var(--color-orange); }
+    }
+
+    .subtitle-text {
+        font-size: 20px;
+        color: var(--color-light-white);
+        font-weight: var(--weight-regular);
+        opacity: 0.8;
+    }
+
+
+    /* Profile Image Placeholder - Subtle 3D tilt on hover */
+    .profile-img {
+        width: 150px; height: 150px;
+        background-color: var(--color-white);
+        border-radius: 50%;
+        margin: 0 auto 30px;
+        border: 5px solid var(--color-orange);
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.2);
+        animation: pulse 1.5s infinite alternate; /* Dynamic pulse effect */
+        transform: rotateX(5deg) rotateY(5deg);
+        transition: transform 0.5s ease;
+    }
+    @keyframes pulse {
+        from { transform: scale(1); opacity: 0.9; }
+        to { transform: scale(1.05); opacity: 1; }
+    }
+    .profile-img:hover {
+        transform: rotateX(0deg) rotateY(0deg) scale(1.05);
+    }
+    
+    /* Skills Section - Dynamic Progress Bars */
+    #skills { padding-top: 120px; padding-bottom: 120px; }
+    .skills__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+        padding: 0 20px;
+        text-align: left;
+    }
+    .skill__item {
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid var(--color-dark-white);
+        border-radius: var(--size-border-radius);
+        background-color: var(--color-white);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .skill__title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: var(--font-regular);
+        font-weight: var(--weight-semi-bold);
+        color: var(--color-dark-grey);
+        margin-bottom: 8px;
+    }
+    .skill__bar-container {
+        background-color: var(--color-light-white);
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    /* progress bar gradient for dynamic look */
+    .skill__bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--color-pink), var(--color-orange));
+        transition: width 1s ease-out; /* Dynamic part */
+        width: 0; /* JS가 설정할 초기값 */
+        border-radius: 5px;
+    }
+
+    /* Contact Section */
+    #contact { padding-top: 80px; padding-bottom: 80px; }
+    .contact__links {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 40px;
+    }
+    .contact__link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: var(--color-dark-grey);
+        transition: color .3s, transform .3s;
+    }
+    .contact__link:hover {
+        color: var(--color-pink);
+        transform: translateY(-5px);
+    }
+    .contact__link .material-symbols-outlined {
+        font-size: 48px;
+        margin-bottom: 10px;
+        color: var(--color-blue);
+    }
+    .contact__link:hover .material-symbols-outlined {
+        color: var(--color-pink);
+    }
+
+    /* Responsive Design */
+    @media screen and (max-width: 768px) {
+        h1 { font-size: 36px; }
+        h2 { font-size: 24px; }
+        h3 { font-size: 18px; }
+        .btns .container { padding: 10px; }
+        .btns__menu .btn { width: 100px; font-size: 14px; }
+        .arrow-up { width: 50px; height: 50px; bottom: 20px; right: 20px; }
+        .arrow-up span { font-size: 30px; line-height: 50px; }
+        
+        /* Home Section */
+        #home h1 { font-size: 48px; }
+        #home h2 { font-size: 28px; }
+        .subtitle-text { font-size: 16px; }
+
+        /* Works Section */
+        .category__btn { padding: 8px 15px; margin: 5px; font-size: var(--font-small); }
+        .work__categories { margin: 20px 0; }
+        .project { width: 90%; height: 200px; margin: 5px auto; }
+        .skills__list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="btns">
+    <div class="container">
+      <div class="btns__menu">
+        <button class="btn home">Home</button>
+        <button class="btn about">About</button>
+        <button class="btn skills">Skills</button>
+        <button class="btn works">Works</button>
+        <button class="btn contact">Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="home">
+    <div class="wrapper">
+      <div class="profile-img">
+        <!-- 프로필 이미지 자리 -->
+      </div>
+      <!-- H1을 간결하고 강력하게 변경 -->
+      <h1>Hello, I'm <span style="color: var(--color-orange);">Sanghun</span>.</h1>
+      
+      <!-- H2를 타이핑 애니메이션이 들어갈 자리로 변경 -->
+      <h2 class="typing-text"></h2>
+      
+      <!-- H3 대신 간결한 서브 타이틀 -->
+      <div class="subtitle-text">
+          <span>사용자의 경험을 최우선으로 생각하며, 매 순간 발전하는 모습을 보여드리겠습니다.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrapper">
+      <h1>About Me</h1>
+      <h2>저의 열정과 비전</h2>
+      <h3>저는 '새로운 것'에 대한 끊임없는 호기심을 가지고 있으며,
+       <br>  프로젝트를 단순한 결과물이 아닌 사용자에게 깊은 인상을 주는 '경험'으로 만드는 것을 목표로 합니다.</h3>
+      
+      <!-- 주요 스탯 및 특징 (다이내믹하게 아이콘/숫자 사용) -->
+      <div class="contact__links"> 
+        <div class="contact__link">
+            <span class="material-symbols-outlined">rocket_launch</span>
+            <p><strong>+년</strong></p>
+            <span>경력 기간</span>
+        </div>
+        <div class="contact__link">
+            <span class="material-symbols-outlined">deployed_code</span>
+            <p><strong>20+개</strong></p>
+            <span>완료 프로젝트</span>
+        </div>
+        <div class="contact__link">
+            <span class="material-symbols-outlined">psychology</span>
+            <p><strong>문제 해결</strong></p>
+            <span>핵심 역량</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrapper">
+      <h1>My Skills</h1>
+      <h2>기술 스택 및 숙련도</h2>
+      <h3>실무에 필요한 핵심 기술을 중심으로 역동적으로 성장하고 있습니다.</h3>
+      <div class="skills__list">
+        <!-- Skill Item 1 (Front-end) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>HTML/CSS/JS</span> <span data-percent="80">80%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="80"></div></div>
+        </div>
+        <!-- Skill Item 2 (Framework) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>React & Vue</span> <span data-percent="75">75%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="75"></div></div>
+        </div>
+        <!-- Skill Item 3 (Back-end) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>Node.js / Express</span> <span data-percent="70">70%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="70"></div></div>
+        </div>
+        <!-- Skill Item 4 (Database) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>MongoDB / Firestore</span> <span data-percent="65">65%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="65"></div></div>
+        </div>
+        <!-- Skill Item 5 (Design Tool) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>Figma / Photoshop</span> <span data-percent="75">75%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="75"></div></div>
+        </div>
+        <!-- Skill Item 6 (Version Control) -->
+        <div class="skill__item">
+          <div class="skill__title"><span>Git & GitHub</span> <span data-percent="80">80%</span></div>
+          <div class="skill__bar-container"><div class="skill__bar" style="width: 0%;" data-level="80"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="works" class="section">
+    <div class="wrapper">
+      <h1>My Works</h1>
+      <h2>최신 프로젝트 & 성과</h2>
+      <div class="work__categories">
+        <!-- COUNT UPDATED: All 8 -> 9, Web App 3 -> 4 -->
+        <button class="category__btn selected" data-filter="*">All <span class="category__count">9</span></button>
+        <button class="category__btn" data-filter="web">Web App <span class="category__count">4</span></button>
+        <button class="category__btn" data-filter="mobile">Responsive <span class="category__count">2</span></button>
+        <button class="category__btn" data-filter="visual">Visual Design <span class="category__count">3</span></button>
+      </div>
+      <div class="work__projects">
+        
+        <!--
+          TODO: 아래 'src' 경로를 실제 이미지 파일(jpg, png 등)의 경로로 변경하세요.
+          예시 경로: images/web_project_1.jpg 또는 https://example.com/project_A.png
+        -->
+        
+        <!-- 프로젝트 카드 1 -->
+        <a href="#" class="project" target="_blank" data-type="web">
+          <img src="images/web_project_1.jpg" alt="웹 프로젝트 A 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/73aace/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 A</h3>
+            <span>반응형 웹 포털</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 2 -->
+        <a href="#" class="project" target="_blank" data-type="mobile">
+          <img src="images/mobile_project_1.png" alt="모바일 프로젝트 B 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/feb546/000000?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 B</h3>
+            <span>모바일 최적화</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 3 -->
+        <a href="#" class="project" target="_blank" data-type="visual">
+          <img src="images/visual_project_1.jpg" alt="디자인 프로젝트 C 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/ff6863/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 C</h3>
+            <span>브랜딩 디자인</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 4 -->
+        <a href="#" class="project" target="_blank" data-type="web">
+          <img src="images/web_project_2.jpg" alt="웹 프로젝트 D 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/73aace/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 D</h3>
+            <span>SPA 구축</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 5 -->
+        <a href="#" class="project" target="_blank" data-type="web">
+          <img src="images/web_project_3.png" alt="웹 프로젝트 E 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/73aace/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 E</h3>
+            <span>데이터 시각화</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 6 -->
+        <a href="#" class="project" target="_blank" data-type="mobile">
+          <img src="images/mobile_project_2.jpg" alt="모바일 프로젝트 F 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/feb546/000000?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 F</h3>
+            <span>사용자 경험 개선</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 7 -->
+        <a href="#" class="project" target="_blank" data-type="visual">
+          <img src="images/visual_project_2.jpg" alt="디자인 프로젝트 G 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/ff6863/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 G</h3>
+            <span>컨텐츠 디자인</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 8 -->
+        <a href="#" class="project" target="_blank" data-type="visual">
+          <img src="images/visual_project_3.png" alt="디자인 프로젝트 H 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/ff6863/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 H</h3>
+            <span>UI/UX 개선</span>
+          </div>
+        </a>
+        <!-- 프로젝트 카드 9 (추가) -->
+        <a href="#" class="project" target="_blank" data-type="web">
+          <img src="images/web_project_4.jpg" alt="웹 프로젝트 I 이미지" class="project__img" onerror="this.onerror=null; this.src='https://placehold.co/280x250/73aace/ffffff?text=Image+Missing'">
+          <div class="project__description">
+            <h3>프로젝트 I</h3>
+            <span>풀스택 개발</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrapper">
+      <h1>Contact Me</h1>
+      <h2>함께 성장할 준비가 되어 있습니다!</h2>
+      <h3>이메일, 링크드인, 깃허브를 통해 언제든지 연락 주세요.</h3>
+      <div class="contact__links">
+        <a href="mailto:your_email@example.com" class="contact__link" style="color: unset;">
+            <span class="material-symbols-outlined">mail</span>
+            <p>Email</p>
+            <span>your_email@example.com</span>
+        </a>
+        <a href="#" class="contact__link" style="color: unset;">
+            <span class="material-symbols-outlined">share</span>
+            <p>LinkedIn</p>
+            <span>/your-linkedin</span>
+        </a>
+        <a href="#" class="contact__link" style="color: unset;">
+            <span class="material-symbols-outlined">code</span>
+            <p>GitHub</p>
+            <span>/your-github</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <button class="arrow-up">
+    <span class="material-symbols-outlined">arrow_upward</span>
+  </button>
+
+  <script>
+    // 섹션 스크롤 이동을 위한 함수
+    function scrollToSection(selector) {
+        const section = document.querySelector(selector);
+        if (section) {
+            // 네비게이션바 높이(72px)만큼 offset을 주어 섹션 제목이 가려지지 않게 합니다.
+            const offset = 72;
+            const elementPosition = section.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth"
+            });
+        }
+    }
+
+    // 네비게이션 버튼 이벤트 리스너 설정
+    document.querySelector('.home').addEventListener('click', () => scrollToSection('#home'));
+    document.querySelector('.about').addEventListener('click', () => scrollToSection('#about'));
+    document.querySelector('.skills').addEventListener('click', () => scrollToSection('#skills'));
+    document.querySelector('.works').addEventListener('click', () => scrollToSection('#works'));
+    document.querySelector('.contact').addEventListener('click', () => scrollToSection('#contact'));
+
+    const arrowUp = document.querySelector('.arrow-up');
+    const navBar = document.querySelector('.btns');
+    
+    // 스크롤 이벤트 핸들러: 위로가기 버튼 및 네비 배경 토글
+    document.addEventListener('scroll', () => {
+      // 위로가기 버튼 표시/동작
+      if (window.scrollY > 300) {
+        arrowUp.classList.add('show');
+        navBar.classList.add('show');
+      } else {
+        arrowUp.classList.remove('show');
+        navBar.classList.remove('show');
+      }
+    });
+    
+    // 위로가기 버튼 클릭 시 Home으로 이동
+    arrowUp.addEventListener('click', () => scrollToSection('#home'));
+
+    // 작품 목록 필터링 기능 (다이내믹 효과 유지)
+    const workBtnContainer = document.querySelector('.work__categories');
+    const projectContainer = document.querySelector('.work__projects');
+    const projects = document.querySelectorAll('.project'); 
+
+    workBtnContainer.addEventListener('click', function(e){
+        const target = e.target.closest('.category__btn');
+        if(!target) return;
+        
+        const filter = target.dataset.filter;
+        
+        // Active 버튼 업데이트
+        document.querySelector('.category__btn.selected').classList.remove('selected');
+        target.classList.add('selected');
+
+        // 애니메이션 시작
+        projectContainer.classList.add('anim-out');
+        
+        // 애니메이션 대기 후 필터링 및 애니메이션 복귀
+        setTimeout(() => {
+          projects.forEach((project) => {
+            if(filter === '*' || filter === project.dataset.type) {
+              project.classList.remove('invisible');
+            } else {
+              project.classList.add('invisible');
+            }
+          });
+
+          projectContainer.classList.remove('anim-out');
+        }, 300); // CSS transition duration과 동일하게 설정
+    });
+
+    // 타이핑 애니메이션 효과
+    const targetElement = document.querySelector('.typing-text');
+    const messages = [
+        "새로운 도전을 즐기는 인터랙티브 개발자입니다.",
+        "Dynamic Web Application Builder.",
+        "사용자 경험에 깊은 인상을 남깁니다."
+    ];
+    let messageIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function typeWriter() {
+        if (!targetElement) return;
+
+        const currentMessage = messages[messageIndex];
+        
+        if (isDeleting) {
+            // 삭제 중
+            targetElement.textContent = currentMessage.substring(0, charIndex - 1);
+            charIndex--;
+        } else {
+            // 타이핑 중
+            targetElement.textContent = currentMessage.substring(0, charIndex + 1);
+            charIndex++;
+        }
+
+        let speed = isDeleting ? 50 : 150; // 삭제 속도, 타이핑 속도
+        
+        // 메시지 완료
+        if (!isDeleting && charIndex === currentMessage.length) {
+            speed = 2000; // 잠시 대기
+            isDeleting = true;
+        } 
+        // 삭제 완료
+        else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            messageIndex = (messageIndex + 1) % messages.length;
+            speed = 500; // 다음 메시지 시작 전 잠시 대기
+        }
+
+        setTimeout(typeWriter, speed);
+    }
+
+
+    // 스킬 바 애니메이션 (페이지 로드 시 동적 효과)
+    function animateSkillBars() {
+        const skillBars = document.querySelectorAll('.skill__bar');
+        skillBars.forEach(bar => {
+            const level = bar.dataset.level;
+            // 10ms 지연 후 애니메이션 시작 (CSS transition 발동)
+            setTimeout(() => {
+                bar.style.width = level + '%';
+            }, 10);
+        });
+    }
+
+    // 페이지 로드 후 애니메이션 시작
+    window.onload = function() {
+        typeWriter();
+        animateSkillBars();
+    };
+
+  </script>
+</body>
+</html>
